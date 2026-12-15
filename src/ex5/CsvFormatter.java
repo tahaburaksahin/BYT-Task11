@@ -1,0 +1,37 @@
+package ex5;
+
+/**
+ * Knows the CSV format (RFC 4180): how fields are separated and when and how
+ * they are quoted. Does no I/O, so it can be tested without capturing output.
+ */
+public class CsvFormatter {
+
+	private static final char SEPARATOR = ',';
+	private static final char QUOTE = '"';
+
+	public String formatLine(String[] fields) {
+		StringBuilder line = new StringBuilder();
+		for (int i = 0; i < fields.length; i++) {
+			if (i > 0)
+				line.append(SEPARATOR);
+			line.append(formatField(fields[i]));
+		}
+		return line.toString();
+	}
+
+	public String formatField(String field) {
+		return needsQuoting(field) ? quote(field) : field;
+	}
+
+	private boolean needsQuoting(String field) {
+		return field.indexOf(SEPARATOR) != -1
+				|| field.indexOf(QUOTE) != -1
+				|| field.indexOf('\n') != -1
+				|| field.indexOf('\r') != -1;
+	}
+
+	private String quote(String field) {
+		String escaped = field.replace(String.valueOf(QUOTE), "" + QUOTE + QUOTE);
+		return QUOTE + escaped + QUOTE;
+	}
+}

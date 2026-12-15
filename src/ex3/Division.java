@@ -1,0 +1,13 @@
+package ex3;
+
+public class Division extends BinaryExpression {
+
+	public Division(Expression left, Expression right) {
+		super(left, right);
+	}
+
+	@Override
+	protected int apply(int left, int right) {
+		return left / right;
+	}
+}

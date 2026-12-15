@@ -1,79 +1,27 @@
-# Assignment 11 - Refactoring
+Assignment 11 - Refactoring
 
-All tests pass (24 tests, I added a few new ones).
+I refactored all six exercises and all tests pass. I also added some new tests for the bugs I fixed, so there are 24 tests now.
 
-## ex1 - Matcher
+ex1 - Matcher
 
-Smells:
-- Long method, the method does 3 different things and needs comments to explain them
-- It changed the actual array that was passed in (bug)
+The match() method was too long and did three things at once, so it needed comments to explain each part. It also had a bug: it changed the array that was passed in. I used Extract Method to create clip() and isWithinDelta(), so the comments are not needed anymore. The value is now clipped locally, so the input array stays the same. I also check the length first and removed the empty constructor.
 
-What I did:
-- Extract Method: clip() and isWithinDelta()
-- Don't change the input array anymore, clip the value locally
-- Check the length first
-- Removed the empty constructor
+ex2 - Configuration
 
-## ex2 - Configuration
+The same code for reading and checking a value was copied three times, and the fields were public. There were also two bugs: text instead of a number threw a NumberFormatException, and if loading failed the object was left half updated. I used Extract Method to create readPositiveInt() and requireMultipleOf(), and Encapsulate Field to make the fields private with getters. The values are saved only after all checks pass, and a wrong number now throws a ConfigurationException. I updated the test to use the getters.
 
-Smells:
-- Duplicated code, same reading and checking code 3 times
-- Public fields (data class)
-- Bugs: text instead of a number gave NumberFormatException, and if loading failed the object was half updated
+ex3 - Expression
 
-What I did:
-- Extract Method: readPositiveInt() and requireMultipleOf()
-- Encapsulate Field: private fields + getters
-- Save the values only after all checks pass
-- NumberFormatException is now a ConfigurationException
-- Updated the test to use getters
+evaluate() used a switch on the op character, which is a type code. Some fields were also useless depending on the type: a constant didn't use left and right, and an operation didn't use constant. I used Replace Conditional with Polymorphism. Expression is now an interface, and each case has its own class: Constant, Addition, Subtraction, Multiplication and Division. The shared code for left and right is in BinaryExpression. I updated the test to use the new classes.
 
-## ex3 - Expression
+ex4 - Person
 
-Smells:
-- Switch statement on a type code (op char)
-- Fields that are not used depending on the type (constant / left, right)
+Person was a data class with only public fields, and the clients did all the work with its data (feature envy). The same "Last, First Middle" format was also written in three different clients. I used Move Method to put getFullName() and getLastNameFirst() into Person, and Encapsulate Field to make the fields private. Now the clients just call these methods.
 
-What I did:
-- Replace Conditional with Polymorphism
-- Expression is an interface now, classes: Constant, Addition, Subtraction, Multiplication, Division
-- BinaryExpression has the common code for left and right
-- Updated the test to use the new classes
+ex5 - CsvWriter
 
-## ex4 - Person
+CsvWriter had divergent change: it handled the CSV format and also printed to System.out. Because of that, the test couldn't check anything and only printed to the console. I used Extract Class to move the format code into CsvFormatter, so CsvWriter only writes the lines. CsvWriter can now take a Writer, so the test checks the real output. I also added constants for ',' and '"', and fixed a bug: fields with new lines are now quoted.
 
-Smells:
-- Data class, Person only has public fields
-- Feature envy, the clients do the work with Person's data
-- Duplicated code, the same "Last, First Middle" format is written in 3 clients
+ex6 - TicTacToe
 
-What I did:
-- Move Method: getFullName() and getLastNameFirst() are in Person now
-- Encapsulate Field: private fields + getters
-- Clients just call these methods
-
-## ex5 - CsvWriter
-
-Smells:
-- Divergent change, one class does the CSV format and the printing to System.out
-- The test couldn't check anything because it printed to the console
-
-What I did:
-- Extract Class: CsvFormatter does the format, CsvWriter only writes
-- CsvWriter can take a Writer, so the test can check the output
-- Constants for ',' and '"'
-- Fields with new lines are quoted now (bug fix)
-
-## ex6 - TicTacToe
-
-Smells:
-- Public field board
-- Duplicated code in winner(), the same check 4 times
-- Magic numbers (9, '-', -1)
-
-What I did:
-- Encapsulate Field: board is private and final
-- WINNING_LINES table instead of the 4 checks
-- Extract Method: lineOwner(), isEmpty(), findWinningMove(), firstEmptySquare()
-- Constants EMPTY, SQUARES, NO_MOVE
-- StringBuilder instead of StringBuffer
+The board was a public field, winner() repeated the same check four times, and there were magic numbers like 9, '-' and -1. I made the board private and final, and replaced the four checks with a WINNING_LINES table. I used Extract Method to create lineOwner(), isEmpty(), findWinningMove() and firstEmptySquare(), and added the constants EMPTY, SQUARES and NO_MOVE. I also used StringBuilder instead of StringBuffer.
